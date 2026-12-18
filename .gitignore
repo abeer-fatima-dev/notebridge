@@ -1,0 +1,45 @@
+# Environment
+.env
+.env.local
+.env.*.local
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+.tox/
+.venv/
+venv/
+env/
+ENV/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Uploads (local storage)
+uploads/
+*.log
+
+# Database migrations (keep the folder, ignore compiled)
+migrations/versions/*.pyc
+migrations/env.pyc
+
+# Build artifacts
+dist/
+build/
+*.egg-info/
+
+# Azure
+.azure/

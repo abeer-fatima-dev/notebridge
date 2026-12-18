@@ -1,0 +1,8 @@
+"""
+Main blueprint for dashboard and index routes.
+"""
+from flask import Blueprint
+
+bp = Blueprint('main', __name__)
+
+from app.main import routes  # noqa: F401

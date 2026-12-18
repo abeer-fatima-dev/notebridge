@@ -1,0 +1,236 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ document.filename }} - NoteBridge{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="row">
+        <div class="col-md-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white d-flex justify-content-between align-items-center">
+                    <h5 class="mb-0">{{ document.filename }}</h5>
+                    <div class="action-buttons d-flex gap-2" role="group" aria-label="Document actions">
+                        <!-- View is current page, so show Download and Delete -->
+                        <a href="{{ url_for('documents.download', doc_id=document.id) }}"
+                           class="action-btn action-btn-download"
+                           data-bs-toggle="tooltip"
+                           data-bs-placement="top"
+                           title="Download"
+                           aria-label="Download {{ document.filename }}">
+                            <i class="bi bi-download"></i>
+                        </a>
+                        <button type="button"
+                                class="action-btn action-btn-delete"
+                                data-bs-toggle="tooltip"
+                                data-bs-placement="top"
+                                title="Delete"
+                                aria-label="Delete {{ document.filename }}"
+                                data-doc-id="{{ document.id }}"
+                                data-doc-name="{{ document.filename }}"
+                                data-subject-id="{{ document.subject_id }}">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Subject:</strong> {{ document.subject.name }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Type:</strong> <span class="badge bg-secondary">{{ document.file_type.upper() }}</span>
+                        </div>
+                    </div>
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <strong>Uploaded:</strong> {{ document.uploaded_at.strftime('%b %d, %Y %H:%M') }}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Size:</strong> {{ document.extracted_text|length if document.extracted_text else 0 }} characters
+                        </div>
+                    </div>
+
+                    {% if document.summary %}
+                    <hr>
+                    <h6>Summary</h6>
+                    <div class="alert alert-light border">
+                        {{ document.summary }}
+                    </div>
+                    {% endif %}
+
+                    {% if document.extracted_text %}
+                    <hr>
+                    <h6>Extracted Text (Preview)</h6>
+                    <div class="extracted-text-preview p-3 rounded">
+                        {{ document.extracted_text[:3000] }}{% if document.extracted_text|length > 3000 %}...{% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card border-0 shadow-sm">
+                <div class="card-header bg-white">
+                    <h6 class="mb-0">Actions</h6>
+                </div>
+                <div class="card-body">
+                    <div class="d-grid gap-2">
+                        <a href="{{ url_for('documents.download', doc_id=document.id) }}"
+                           class="btn btn-success d-flex align-items-center justify-content-center gap-2"
+                           data-bs-toggle="tooltip"
+                           data-bs-placement="top"
+                           title="Download File">
+                            <i class="bi bi-download"></i> <span>Download File</span>
+                        </a>
+
+                        {% if document.extracted_text %}
+                        <form method="POST" action="{{ url_for('documents.summarize', doc_id=document.id) }}" id="summarizeForm">
+                            <div class="mb-2">
+                                <label for="sentences_count" class="form-label small">Sentences in summary</label>
+                                <select class="form-select form-select-sm" id="sentences_count" name="sentences_count">
+                                    <option value="2">2 sentences</option>
+                                    <option value="3" selected>3 sentences</option>
+                                    <option value="4">4 sentences</option>
+                                    <option value="5">5 sentences</option>
+                                </select>
+                            </div>
+                            <div class="mb-2">
+                                <label for="algorithm" class="form-label small">Algorithm</label>
+                                <select class="form-select form-select-sm" id="algorithm" name="algorithm">
+                                    <option value="lsa">LSA (Latent Semantic Analysis)</option>
+                                    <option value="text_rank">TextRank</option>
+                                    <option value="lex_rank">LexRank</option>
+                                </select>
+                            </div>
+                            <button type="submit" class="btn btn-success d-flex align-items-center justify-content-center gap-2" id="summarizeBtn">
+                                <i class="bi bi-file-text"></i> <span>Generate Summary</span>
+                            </button>
+                        </form>
+                        {% else %}
+                        <button class="btn btn-outline-secondary d-flex align-items-center justify-content-center gap-2" disabled>
+                            <i class="bi bi-file-text"></i> <span>Generate Summary (no text extracted)</span>
+                        </button>
+                        {% endif %}
+
+                        <button class="btn btn-outline-secondary d-flex align-items-center justify-content-center gap-2" disabled>
+                            <i class="bi bi-search"></i> <span>Search in Document</span>
+                        </button>
+                    </div>
+                    <hr>
+                    <div class="text-muted small">
+                        <p class="mb-1"><strong>ID:</strong> {{ document.id }}</p>
+                        <p class="mb-0"><strong>Subject ID:</strong> {{ document.subject_id }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-2 mt-4">
+        <a href="{{ url_for('documents.list_documents', subject_id=document.subject_id) }}" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to Documents
+        </a>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Delete Confirmation Modal -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="deleteConfirmModalLabel">Delete Document</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">Are you sure you want to delete <strong id="deleteDocName"></strong>?</p>
+                <p class="text-muted small mt-2 mb-0">This action cannot be undone.</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" class="btn btn-danger" id="confirmDeleteBtn" disabled>
+                    <span class="btn-text">Delete</span>
+                    <span class="btn-loading d-none"><i class="bi bi-arrow-clockwise spinner"></i> Deleting...</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize tooltips
+    const tooltipTriggerList = document.querySelectorAll('[data-bs-toggle="tooltip"]');
+    tooltipTriggerList.forEach(el => new bootstrap.Tooltip(el));
+
+    // Delete button handling
+    const actionBtns = document.querySelectorAll('.action-btn-delete');
+    const deleteModal = document.getElementById('deleteConfirmModal');
+    const deleteDocName = document.getElementById('deleteDocName');
+    const confirmDeleteBtn = document.getElementById('confirmDeleteBtn');
+    let currentDocId = null;
+    let currentSubjectId = null;
+
+    if (deleteModal) {
+        const modalInstance = new bootstrap.Modal(deleteModal);
+
+        actionBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                currentDocId = this.dataset.docId;
+                currentSubjectId = this.dataset.subjectId;
+                deleteDocName.textContent = this.dataset.docName;
+                confirmDeleteBtn.disabled = false;
+                confirmDeleteBtn.querySelector('.btn-text').textContent = 'Delete';
+                confirmDeleteBtn.querySelector('.btn-loading').classList.add('d-none');
+                confirmDeleteBtn.classList.remove('disabled');
+                modalInstance.show();
+            });
+        });
+
+        confirmDeleteBtn.addEventListener('click', function() {
+            if (!currentDocId || !currentSubjectId) return;
+
+            // Show loading state
+            this.disabled = true;
+            this.querySelector('.btn-text').classList.add('d-none');
+            this.querySelector('.btn-loading').classList.remove('d-none');
+
+            // Create form and submit
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/documents/' + currentDocId + '/delete';
+            document.body.appendChild(form);
+            form.submit();
+        });
+
+        // Reset modal on hide
+        deleteModal.addEventListener('hidden.bs.modal', function() {
+            currentDocId = null;
+            currentSubjectId = null;
+        });
+    }
+
+    // Summarize form loading state
+    const summarizeForm = document.getElementById('summarizeForm');
+    const summarizeBtn = document.getElementById('summarizeBtn');
+    if (summarizeForm && summarizeBtn) {
+        summarizeForm.addEventListener('submit', function() {
+            summarizeBtn.classList.add('loading');
+            summarizeBtn.querySelector('i').classList.add('d-none');
+            summarizeBtn.querySelector('span').textContent = 'Generating...';
+        });
+    }
+
+    // Clean up loading state on page unload
+    window.addEventListener('beforeunload', function() {
+        document.querySelectorAll('.action-btn.loading, .btn.loading').forEach(btn => {
+            btn.classList.remove('loading');
+            const icon = btn.querySelector('i');
+            if (icon) icon.classList.remove('d-none');
+        });
+    });
+});
+</script>
+{% endblock %}

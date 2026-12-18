@@ -1,0 +1,124 @@
+{% extends 'base.html' %}
+
+{% block title %}Upload Document - NoteBridge{% endblock %}
+
+{% block content %}
+<div class="page-container">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card border-0 shadow-sm mb-4">
+                <div class="card-header bg-white">
+                    <h4 class="mb-0">Upload Document</h4>
+                </div>
+                <div class="card-body p-4">
+                    <form method="POST" enctype="multipart/form-data" id="upload-form">
+                        <div class="mb-4">
+                            <label for="subject_id" class="form-label">Subject <span class="text-danger">*</span></label>
+                            <select class="form-select" id="subject_id" name="subject_id" required>
+                                <option value="">Select a subject...</option>
+                                {% for subject in subjects %}
+                                <option value="{{ subject.id }}" {% if request.args.get('subject_id')|int == subject.id %}selected{% endif %}>
+                                    {{ subject.name }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <!-- Drag & Drop Upload Zone -->
+                        <div class="upload-zone" id="upload-zone">
+                            <input type="file" class="form-control d-none" id="file" name="file" required accept=".pdf,.docx,.txt">
+                            <i class="bi bi-cloud-upload-fill"></i>
+                            <p class="fw-medium mb-2">Drag & drop your file here, or click to browse</p>
+                            <small>Allowed formats: PDF, DOCX, TXT. Maximum size: 20 MB.</small>
+                        </div>
+
+                        <!-- Upload Progress -->
+                        <div class="progress mt-3 d-none" id="upload-progress">
+                            <div class="progress-bar" role="progressbar" style="width: 0%" id="progress-bar"></div>
+                        </div>
+
+                        <div class="d-flex gap-2 mt-4">
+                            <a href="{{ url_for('subjects.list_subjects') }}" class="btn btn-outline-secondary">Cancel</a>
+                            <button type="submit" class="btn btn-primary ms-auto" id="upload-btn">
+                                <i class="bi bi-upload me-1"></i> Upload
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const uploadZone = document.getElementById('upload-zone');
+    const fileInput = document.getElementById('file');
+    const uploadForm = document.getElementById('upload-form');
+    const uploadProgress = document.getElementById('upload-progress');
+    const progressBar = document.getElementById('progress-bar');
+    const uploadBtn = document.getElementById('upload-btn');
+
+    // Click to browse
+    uploadZone.addEventListener('click', () => fileInput.click());
+
+    // Drag & drop
+    uploadZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        uploadZone.classList.add('drag-active');
+    });
+
+    uploadZone.addEventListener('dragleave', () => {
+        uploadZone.classList.remove('drag-active');
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove('drag-active');
+        if (e.dataTransfer.files.length) {
+            fileInput.files = e.dataTransfer.files;
+            updateZoneText();
+        }
+    });
+
+    // File selection
+    fileInput.addEventListener('change', updateZoneText);
+
+    function updateZoneText() {
+        if (fileInput.files.length) {
+            const file = fileInput.files[0];
+            uploadZone.querySelector('p').textContent = file.name;
+            uploadZone.querySelector('small').textContent = `${(file.size / 1024 / 1024).toFixed(2)} MB`;
+        } else {
+            uploadZone.querySelector('p').textContent = 'Drag & drop your file here, or click to browse';
+            uploadZone.querySelector('small').textContent = 'Allowed formats: PDF, DOCX, TXT. Maximum size: 20 MB.';
+        }
+    }
+
+    // Form submit with progress
+    uploadForm.addEventListener('submit', function(e) {
+        if (!fileInput.files.length) {
+            e.preventDefault();
+            return;
+        }
+
+        uploadBtn.classList.add('loading');
+        uploadBtn.disabled = true;
+        uploadProgress.classList.remove('d-none');
+
+        // Simulate progress (real upload will just show spinner)
+        let progress = 0;
+        const interval = setInterval(() => {
+            progress += Math.random() * 15;
+            if (progress > 90) progress = 90;
+            progressBar.style.width = progress + '%';
+        }, 200);
+
+        // Clear interval when page unloads
+        window.addEventListener('beforeunload', () => clearInterval(interval));
+    });
+});
+</script>
+{% endblock %}

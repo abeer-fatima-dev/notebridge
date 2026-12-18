@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='favicon.svg') }}">
+    <title>{% block title %}NoteBridge{% endblock %}</title>
+    <!-- Main CSS -->
+    <link href="{{ url_for('static', filename='css/main.css') }}" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Inline theme initialization to prevent flash of wrong theme -->
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('nb-theme') || 'light';
+            document.documentElement.setAttribute('data-bs-theme', savedTheme);
+            document.documentElement.setAttribute('data-theme', savedTheme);
+            document.addEventListener('DOMContentLoaded', function() {
+                document.body.classList.add(savedTheme === 'dark' ? 'dark' : 'light');
+            });
+        })();
+    </script>
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Professional Navbar -->
+        <header class="navbar navbar-expand-lg navbar-sticky" id="mainNavbar" role="banner">
+            <div class="container-xl">
+                <!-- Brand / Logo -->
+                <a class="navbar-brand d-flex align-items-center gap-2" href="{{ url_for('main.index') }}" aria-label="NoteBridge Home">
+                    <span class="navbar-brand-icon">
+                        <i class="bi bi-journal-bookmark-fill"></i>
+                    </span>
+                    <span class="navbar-brand-text fw-bold">NoteBridge</span>
+                </a>
+
+                <div class="d-flex align-items-center ms-auto me-2 d-lg-none">
+                    <button class="theme-toggle-btn" type="button" aria-label="Toggle theme">
+                        <i class="bi bi-sun-fill theme-icon-light"></i>
+                        <i class="bi bi-moon-stars-fill theme-icon-dark"></i>
+                    </button>
+                </div>
+
+                <!-- Mobile Toggle -->
+                <button class="navbar-toggler border-0" type="button" data-bs-toggle="offcanvas" data-bs-target="#mobileSidebar" aria-controls="mobileSidebar" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <!-- Navigation -->
+                <div class="collapse navbar-collapse" id="navbarNav">
+                    <ul class="navbar-nav mx-auto" role="menubar">
+                        {% if current_user.is_authenticated %}
+                        <li class="nav-item" role="none">
+                            <a class="nav-link {% if request.endpoint == 'main.dashboard' %}active{% endif %}" href="{{ url_for('main.dashboard') }}">Dashboard</a>
+                        </li>
+                        <li class="nav-item" role="none">
+                            <a class="nav-link {% if request.endpoint == 'subjects.list_subjects' %}active{% endif %}" href="{{ url_for('subjects.list_subjects') }}">Subjects</a>
+                        </li>
+                        <li class="nav-item" role="none">
+                            <a class="nav-link {% if request.endpoint == 'documents.list_documents' %}active{% endif %}" href="{{ url_for('subjects.list_subjects') }}">Documents</a>
+                        </li>
+                        <li class="nav-item" role="none">
+                            <a class="nav-link {% if request.endpoint == 'search.search' %}active{% endif %}" href="{{ url_for('search.search') }}">Search</a>
+                        </li>
+                        {% endif %}
+                    </ul>
+
+                    <div class="navbar-end d-flex align-items-center gap-2">
+                        <!-- Global Search -->
+                        <div class="global-search d-none d-lg-block">
+                            <form action="{{ url_for('search.search') }}" method="GET" data-suggestions-url="{{ url_for('search.suggestions') }}">
+                                <div class="search-input-wrapper position-relative">
+                                    <input type="search" class="form-control search-input" name="q" placeholder="Search..." aria-label="Search your documents" aria-autocomplete="list" aria-controls="navbarSearchSuggestions" aria-expanded="false" autocomplete="off">
+                                    <button type="submit" class="search-submit" aria-label="Submit search">
+                                        <i class="bi bi-search"></i>
+                                    </button>
+                                    <div class="search-suggestions" id="navbarSearchSuggestions" role="listbox" hidden></div>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Theme Controls -->
+                        <button class="theme-toggle-btn" type="button" id="themeToggleBtn" aria-label="Toggle theme">
+                            <i class="bi bi-sun-fill theme-icon-light"></i>
+                            <i class="bi bi-moon-stars-fill theme-icon-dark"></i>
+                        </button>
+
+                        <!-- Auth -->
+                        {% if current_user.is_authenticated %}
+                        <div class="user-menu dropdown">
+                            <button class="user-menu-btn btn" type="button" data-bs-toggle="dropdown">
+                                <span class="user-avatar">{{ current_user.name[0].upper() }}</span>
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end user-dropdown">
+                                <li><a class="dropdown-item" href="{{ url_for('main.dashboard') }}">Profile</a></li>
+                                <li><hr class="dropdown-divider"></li>
+                                <li><a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">Logout</a></li>
+                            </ul>
+                        </div>
+                        {% else %}
+                        <a href="{{ url_for('auth.login') }}" class="btn btn-outline-primary btn-sm">Login</a>
+                        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm">Register</a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main -->
+        <main class="page-container" role="main">
+            {% with messages = get_flashed_messages(with_categories=true) %}
+                {% if messages %}
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ 'danger' if category == 'error' else category }} alert-dismissible fade show" role="alert" data-auto-dismiss="5000">
+                            {{ message }}
+                            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                        </div>
+                    {% endfor %}
+                {% endif %}
+            {% endwith %}
+            {% block content %}{% endblock %}
+        </main>
+
+        <footer class="footer">
+            <div class="container-xl text-center">
+                <small>&copy; {{ now.year if now else '2026' }} NoteBridge. All rights reserved.</small>
+            </div>
+        </footer>
+    </div>
+
+    <!-- Mobile Offcanvas -->
+    <div class="offcanvas offcanvas-start" tabindex="-1" id="mobileSidebar">
+        <div class="offcanvas-header border-bottom">
+            <h5 class="offcanvas-title fw-bold">NoteBridge</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="offcanvas"></button>
+        </div>
+        <div class="offcanvas-body">
+            {% if current_user.is_authenticated %}
+            <nav class="mobile-nav" aria-label="Mobile navigation">
+                <a href="{{ url_for('main.dashboard') }}"><i class="bi bi-grid-fill"></i><span>Dashboard</span></a>
+                <a href="{{ url_for('subjects.list_subjects') }}"><i class="bi bi-folder-fill"></i><span>Subjects</span></a>
+                <a href="{{ url_for('search.search') }}"><i class="bi bi-search"></i><span>Search</span></a>
+                <a href="{{ url_for('documents.upload') }}"><i class="bi bi-cloud-upload-fill"></i><span>Upload</span></a>
+                <a href="{{ url_for('auth.logout') }}" class="text-danger"><i class="bi bi-box-arrow-right"></i><span>Logout</span></a>
+            </nav>
+            {% else %}
+            <nav class="mobile-nav" aria-label="Mobile navigation">
+                <a href="{{ url_for('auth.login') }}"><i class="bi bi-box-arrow-in-right"></i><span>Login</span></a>
+                <a href="{{ url_for('auth.register') }}"><i class="bi bi-person-plus"></i><span>Register</span></a>
+            </nav>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="{{ url_for('static', filename='js/theme.js') }}"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/navbar.js') }}"></script>
+    {% block scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,135 @@
+{% extends 'base.html' %}
+
+{% block title %}NoteBridge - Academic Knowledge Management{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-section">
+    <div class="container hero-grid">
+        <div class="hero-copy">
+            <div class="hero-eyebrow">
+                <span class="hero-eyebrow-dot"></span>
+                Academic knowledge, organized
+            </div>
+            <h1 class="hero-title">Turn scattered notes into <span>clearer knowledge.</span></h1>
+            <p class="hero-description">Upload your study materials, organize them by subject, and find the right answer in seconds.</p>
+            <div class="hero-actions">
+                <a class="btn btn-primary btn-lg hero-primary-action" href="{{ url_for('auth.register') }}">
+                    <i class="bi bi-person-plus"></i>
+                    Get Started Free
+                </a>
+                <a class="btn btn-outline-secondary btn-lg hero-secondary-action" href="{{ url_for('auth.login') }}">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Login
+                </a>
+            </div>
+            <div class="hero-proof">
+                <span><i class="bi bi-check-circle-fill"></i> Free to start</span>
+                <span><i class="bi bi-check-circle-fill"></i> PDF, DOCX & TXT</span>
+            </div>
+        </div>
+
+        <div class="hero-visual" aria-label="NoteBridge workspace preview">
+            <div class="workspace-window">
+                <div class="workspace-topbar">
+                    <div class="window-dots"><span></span><span></span><span></span></div>
+                    <div class="workspace-search"><i class="bi bi-search"></i><span>Search notes...</span></div>
+                    <div class="workspace-avatar">A</div>
+                </div>
+                <div class="workspace-body">
+                    <aside class="workspace-sidebar">
+                        <div class="workspace-logo"><i class="bi bi-journal-bookmark-fill"></i></div>
+                        <span class="workspace-nav active"><i class="bi bi-grid-fill"></i></span>
+                        <span class="workspace-nav"><i class="bi bi-folder-fill"></i></span>
+                        <span class="workspace-nav"><i class="bi bi-search"></i></span>
+                    </aside>
+                    <div class="workspace-content">
+                        <div class="workspace-heading">
+                            <div>
+                                <small>MY SUBJECTS</small>
+                                <h3>Computer Science</h3>
+                            </div>
+                            <button type="button"><i class="bi bi-plus-lg"></i></button>
+                        </div>
+                        <div class="document-stack">
+                            <article class="document-row">
+                                <span class="document-icon pdf"><i class="bi bi-file-earmark-pdf-fill"></i></span>
+                                <div><strong>Data Structures</strong><small>PDF · 12 pages</small></div>
+                                <span class="document-status">Ready</span>
+                            </article>
+                            <article class="document-row">
+                                <span class="document-icon doc"><i class="bi bi-file-earmark-word-fill"></i></span>
+                                <div><strong>Cloud Computing</strong><small>DOCX · 28 pages</small></div>
+                                <span class="document-status">Ready</span>
+                            </article>
+                        </div>
+                        <div class="summary-card">
+                            <div class="summary-head"><span><i class="bi bi-stars"></i> AI Summary</span><small>Generated</small></div>
+                            <div class="summary-line wide"></div>
+                            <div class="summary-line"></div>
+                            <div class="summary-line medium"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="floating-chip floating-chip-search"><i class="bi bi-search"></i><span><strong>Instant search</strong><small>42 results found</small></span></div>
+            <div class="floating-chip floating-chip-upload"><i class="bi bi-check-lg"></i><span><strong>Upload complete</strong><small>Ready to summarize</small></span></div>
+        </div>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section class="features-section">
+    <div class="container">
+        <div class="text-center mb-6">
+            <h2 class="fw-bold mb-3">Everything you need for academic success</h2>
+            <p class="text-muted">Built for students, researchers, and lifelong learners</p>
+        </div>
+
+        <div class="features-grid">
+            <!-- Feature 1: Upload -->
+            <div class="feature-card">
+                <div class="feature-icon">
+                    <i class="bi bi-cloud-upload-fill"></i>
+                </div>
+                <h3 class="feature-title">Upload Documents</h3>
+                <p class="feature-description">Upload PDF, DOCX, and TXT files up to 20MB. Drag-and-drop interface with progress tracking.</p>
+            </div>
+
+            <!-- Feature 2: Organize -->
+            <div class="feature-card">
+                <div class="feature-icon" style="background: var(--color-success-bg); color: var(--color-success);">
+                    <i class="bi bi-folder-fill"></i>
+                </div>
+                <h3 class="feature-title">Organize by Subject</h3>
+                <p class="feature-description">Create subjects to categorize your documents. Nested folders and tags coming soon.</p>
+            </div>
+
+            <!-- Feature 3: Search -->
+            <div class="feature-card">
+                <div class="feature-icon" style="background: var(--color-info-bg); color: var(--color-info);">
+                    <i class="bi bi-search"></i>
+                </div>
+                <h3 class="feature-title">Full-Text Search</h3>
+                <p class="feature-description">Search across all your documents instantly with keyword matching and subject filters.</p>
+            </div>
+
+            <!-- Feature 4: Summarize -->
+            <div class="feature-card">
+                <div class="feature-icon" style="background: var(--color-warning-bg); color: var(--color-warning);">
+                    <i class="bi bi-file-text-fill"></i>
+                </div>
+                <h3 class="feature-title">AI Summaries</h3>
+                <p class="feature-description">Generate extractive summaries using LSA, TextRank, or LexRank algorithms.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Footer Section -->
+<section class="footer-section">
+    <div class="container">
+        <p class="mb-0">NoteBridge - Cloud-Based Academic Knowledge Management</p>
+    </div>
+</section>
+{% endblock %}

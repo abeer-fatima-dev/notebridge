@@ -1,0 +1,114 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - NoteBridge{% endblock %}
+
+{% block content %}
+<div class="dashboard-page">
+    <div class="dashboard-heading">
+        <div>
+            <p class="dashboard-kicker">Your workspace</p>
+            <h1>Good to see you, {{ current_user.name.split()[0] }}</h1>
+            <p class="dashboard-subtitle">Organize your study materials and find what you need.</p>
+        </div>
+        <a href="{{ url_for('documents.upload') }}" class="btn btn-primary dashboard-action">
+            <i class="bi bi-cloud-upload-fill"></i>
+            Upload document
+        </a>
+    </div>
+
+    <div class="dashboard-stats">
+        <a class="stat-card stat-card-link" href="{{ url_for('subjects.list_subjects') }}">
+            <span class="stat-icon stat-icon-primary"><i class="bi bi-folder2-open"></i></span>
+            <div>
+                <span class="stat-label">Subjects</span>
+                <strong>{{ subjects|length }}</strong>
+            </div>
+        </a>
+        <a class="stat-card stat-card-link" href="{{ url_for('subjects.list_subjects') }}">
+            <span class="stat-icon stat-icon-success"><i class="bi bi-file-earmark-check"></i></span>
+            <div>
+                <span class="stat-label">Documents</span>
+                <strong>{{ total_documents }}</strong>
+            </div>
+        </a>
+        <a class="stat-card stat-card-link" href="{{ url_for('search.search') }}">
+            <span class="stat-icon stat-icon-info"><i class="bi bi-lightning-charge"></i></span>
+            <div>
+                <span class="stat-label">Search</span>
+                <strong>Fast</strong>
+            </div>
+        </a>
+    </div>
+
+    <div class="dashboard-grid">
+        <section class="dashboard-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="panel-kicker">Library</p>
+                    <h2>Your subjects</h2>
+                </div>
+                <a href="{{ url_for('subjects.create') }}" class="panel-link">
+                    <i class="bi bi-plus-lg"></i> New subject
+                </a>
+            </div>
+
+            {% if subjects %}
+            <div class="subject-grid">
+                {% for subject in subjects %}
+                <article class="subject-card">
+                    <div class="subject-card-icon"><i class="bi bi-folder-fill"></i></div>
+                    <h3 class="subject-card-name">{{ subject.name }}</h3>
+                    <p class="subject-card-meta">{{ subject.documents.count() }} document{% if subject.documents.count() != 1 %}s{% endif %}</p>
+                    <div class="subject-card-actions">
+                        <a href="{{ url_for('documents.list_documents', subject_id=subject.id) }}" class="btn btn-outline-primary">
+                            Open
+                        </a>
+                        <a href="{{ url_for('documents.upload') }}?subject_id={{ subject.id }}" class="btn btn-primary">
+                            Upload
+                        </a>
+                    </div>
+                </article>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state">
+                <i class="bi bi-folder-plus"></i>
+                <h3>No subjects yet</h3>
+                <p>Create a subject to start organizing documents.</p>
+                <a href="{{ url_for('subjects.create') }}" class="btn btn-primary">Create subject</a>
+            </div>
+            {% endif %}
+        </section>
+
+        <aside class="dashboard-panel recent-panel">
+            <div class="panel-heading">
+                <div>
+                    <p class="panel-kicker">Latest</p>
+                    <h2>Recent documents</h2>
+                </div>
+            </div>
+
+            {% if recent_documents %}
+            <div class="recent-list">
+                {% for document in recent_documents %}
+                <a href="{{ url_for('documents.view', doc_id=document.id) }}" class="recent-document">
+                    <span class="document-file-icon"><i class="bi bi-file-earmark-text-fill"></i></span>
+                    <span class="recent-document-copy">
+                        <strong>{{ document.filename }}</strong>
+                        <small><span class="recent-subject">{{ document.subject.name }}</span><span class="recent-date"> · {{ document.uploaded_at.strftime('%b %d') }}</span></small>
+                    </span>
+                    <i class="bi bi-chevron-right recent-chevron"></i>
+                </a>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="empty-state recent-empty">
+                <i class="bi bi-file-earmark-plus"></i>
+                <h3>No documents yet</h3>
+                <p>Your recent uploads will appear here.</p>
+            </div>
+            {% endif %}
+        </aside>
+    </div>
+</div>
+{% endblock %}
